@@ -1,23 +1,22 @@
 window.ALERT_DATA = {
-  "id": "2026-11-29-21-2-0-53-1795983110",
+  "id": "2026-11-30-0-7-0-53-1795993082",
   "friday": false,
-  "closed": 21,
+  "closed": 0,
   "target": 21,
-  "achieved": true,
+  "achieved": false,
   "behind": [
     "AbdulNazar 0/3 (-3)",
-    "Mohd+Nabi 0/3 (-3)"
+    "Azzam 0/3 (-3)",
+    "Eldo 0/3 (-3)",
+    "Javeed 0/3 (-3)",
+    "Mohd+Nabi 0/3 (-3)",
+    "Peter 0/3 (-3)",
+    "Saji 0/3 (-3)"
   ],
-  "on_track": [
-    "Azzam 5/3",
-    "Eldo 4/3",
-    "Javeed 4/3",
-    "Peter 4/3",
-    "Saji 4/3"
-  ],
-  "date": "2026-11-29",
-  "dayName": "Sun 29 Nov",
-  "generatedAt": "2026-11-29 20:11:50",
+  "on_track": [],
+  "date": "2026-11-30",
+  "dayName": "Mon 30 Nov",
+  "generatedAt": "2026-11-29 22:58:02",
   "incompletePairCount": 0,
   "missingPassiveCount": 0,
   "missingActiveCount": 0,
