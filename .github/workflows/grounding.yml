@@ -1,0 +1,58 @@
+name: Daily grounding extract
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 16:00 UTC = 19:00 Kuwait. Runs on GitHub, so the PC can be off.
+    - cron: "0 16 * * *"
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ansrkian-gif/grounding-progress
+          ssh-key: ${{ secrets.GROUNDING_DEPLOY_KEY }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        working-directory: cloud
+        run: npm install && npx playwright install --with-deps chromium
+      - name: Pull TeleOWS extract
+        working-directory: cloud
+        env:
+          OWS_URL: ${{ secrets.OWS_URL }}
+          OWS_USER: ${{ secrets.OWS_USER }}
+          OWS_PASS: ${{ secrets.OWS_PASS }}
+          OWS_FROM: "2026-11-01 00:00:00"
+          OWS_SEARCH: "GI Grounding Cable"
+          OWS_TASK_TYPE: "PLM"
+        run: node fetch-ows.mjs
+      - name: Score the extract
+        env:
+          TZ: Asia/Kuwait
+          GROUNDING_CANVAS: ${{ github.workspace }}/cloud/grounding-progress.canvas.tsx
+        run: |
+          cp cloud/extract.xlsx "Grounding installation progress.xlsx"
+          node scripts/Build-GroundingReport.mjs
+      - name: Upload TeleOWS screenshots if the pull failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grounding-ows-debug
+          path: |
+            cloud/*.png
+            cloud/*.txt
+          if-no-files-found: ignore
+      - name: Publish the phone page
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- dashboard/dashboard-data.js dashboard/data.json dashboard/alert.txt dashboard/alert-data.js dashboard/ntfy-title.txt dashboard/ntfy-body.txt docs
+          git diff --cached --quiet && echo "No page changes" && exit 0
+          git commit -m "Update the grounding phone dashboard."
+          git push
