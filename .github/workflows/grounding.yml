@@ -56,3 +56,20 @@ jobs:
           git diff --cached --quiet && echo "No page changes" && exit 0
           git commit -m "Update the grounding phone dashboard."
           git push
+      - name: Send the phone popup
+        if: success()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "NTFY_TOPIC is not set. Popup skipped."
+            exit 0
+          fi
+          TITLE=$(tr -d '\r\n' < docs/alert.txt)
+          curl -fsS \
+            -H "Title: ${TITLE}" \
+            -H "Priority: 5" \
+            -H "Tags: warning" \
+            -H "Click: https://ansrkian-gif.github.io/grounding-progress/alert.html" \
+            -d "${TITLE}" \
+            "https://ntfy.sh/${NTFY_TOPIC}"
