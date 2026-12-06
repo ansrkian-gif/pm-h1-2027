@@ -3,13 +3,20 @@ name: Daily grounding extract
 on:
   workflow_dispatch:
   schedule:
-    # 16:00 UTC = 19:00 Kuwait. Runs on GitHub, so the PC can be off.
-    - cron: "0 16 * * *"
+    # GitHub starts this schedule about 7 hours late, so 08:20 UTC
+    # lands around 6:00–6:30 PM Kuwait, before the 7:05 PM phone alarm.
+    # 15:20 UTC is 6:20 PM Kuwait and covers a day when GitHub is on time.
+    # The PC can be off. Both runs use the same job.
+    - cron: "20 8 * * *"
+    - cron: "20 15 * * *"
 
 jobs:
   extract:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: grounding-extract
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
