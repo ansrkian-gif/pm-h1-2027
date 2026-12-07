@@ -363,6 +363,14 @@
 
         if (!waiting) html += '<a class="whatsapp" id="whatsapp" href="' + esc(whatsAppHref()) + '">Share on WhatsApp</a>';
 
+        var plan = sitePlan();
+        html += '<section class="card"><h2>1 Nov – 31 Jan</h2><div class="stats">';
+        html += stat("Total sites", plan.total.toLocaleString("en-GB"));
+        html += stat("Working days", String(plan.days));
+        html += stat("Team per day", plan.teamPerDay);
+        html += stat("Each person", plan.eachPerDay);
+        html += '</div><p class="note">Five people. Fridays are off. 1 Jan is a Friday. 6 Jan, Isra and Mi\'raj, is off.</p></section>';
+
         html += '<section class="kpis">';
         html += kpi("Efficiency", waiting ? "—" : pct(k.efficiency), "done / (days x 4)");
         html += kpi("Average", waiting ? "—" : dash(k.average), "work orders / day");
@@ -465,8 +473,37 @@
         });
       }
 
+      function sitePlan() {
+        var start = new Date(2026, 10, 1);
+        var end = new Date(2027, 0, 31);
+        var holidays = { "2027-01-06": true };
+        var days = 0;
+        for (var cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+          var iso = cursor.getFullYear() + "-" + String(cursor.getMonth() + 1).padStart(2, "0") + "-" + String(cursor.getDate()).padStart(2, "0");
+          if (cursor.getDay() === 5 || holidays[iso]) continue;
+          days += 1;
+        }
+        var total = 1592;
+        return {
+          total: total,
+          days: days,
+          teamPerDay: (total / days).toFixed(1),
+          eachPerDay: (total / days / 5).toFixed(1)
+        };
+      }
+
       function shareText() {
-        var lines = ["PM progress · " + (data.todayLabel || "today"), "", "Total completed: " + totalCompleted(), "Today completed: " + ((data.kpis || {}).todayWorkOrders || 0), ""];
+        var plan = sitePlan();
+        var lines = [
+          "PM progress · " + (data.todayLabel || "today"),
+          "",
+          "Total sites: " + plan.total,
+          "Per day: " + plan.teamPerDay + " team, " + plan.eachPerDay + " each",
+          "",
+          "Total completed: " + totalCompleted(),
+          "Today completed: " + ((data.kpis || {}).todayWorkOrders || 0),
+          ""
+        ];
         sharePeople().forEach(function (row) {
           lines.push(lineName(row) + "  " + row.actual);
         });
@@ -479,9 +516,10 @@
 
       function drawShareCard() {
         var people = sharePeople();
+        var plan = sitePlan();
         var canvas = document.createElement("canvas");
         canvas.width = 1080;
-        canvas.height = 780 + people.length * 120;
+        canvas.height = 1140 + people.length * 120;
         var g = canvas.getContext("2d");
         g.fillStyle = "#0a3d3c";
         g.fillRect(0, 0, canvas.width, canvas.height);
@@ -524,6 +562,22 @@
           g.fillText(String(row.actual), canvas.width - 96, y);
           g.textAlign = "left";
         });
+        var planY = 760 + people.length * 120;
+        g.strokeStyle = "#d5e2de";
+        g.beginPath();
+        g.moveTo(96, planY - 50);
+        g.lineTo(canvas.width - 96, planY - 50);
+        g.stroke();
+        g.fillStyle = "#5d706d";
+        g.font = "700 32px system-ui, sans-serif";
+        g.fillText("1 Nov – 31 Jan", 96, planY);
+        g.fillStyle = "#0a3d3c";
+        g.font = "800 64px system-ui, sans-serif";
+        g.fillText(plan.total + " sites", 96, planY + 80);
+        g.fillStyle = "#0f6b66";
+        g.font = "800 40px system-ui, sans-serif";
+        g.fillText(plan.teamPerDay + " a day for the team", 96, planY + 150);
+        g.fillText(plan.eachPerDay + " a day each person", 96, planY + 210);
         return canvas;
       }
 
