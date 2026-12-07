@@ -262,6 +262,18 @@
     .rules { margin: 0; padding-left: 1.1rem; color: var(--muted); }
     .rules li { margin: 0.35rem 0; line-height: 1.35; }
     .src { margin-top: 0.8rem; color: var(--muted); font-size: 0.75rem; }
+    a.whatsapp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin-bottom: 0.75rem;
+      border-radius: 999px;
+      background: #25d366;
+      color: #08301a;
+      font-weight: 800;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -349,6 +361,8 @@
           html += '<div class="banner"><strong>Today is still open.</strong>The 8:00 PM update adds today into efficiency, average, days missed, and WOs missed.</div>';
         }
 
+        if (!waiting) html += '<a class="whatsapp" id="whatsapp" href="' + esc(whatsAppHref()) + '">Share on WhatsApp</a>';
+
         html += '<section class="kpis">';
         html += kpi("Efficiency", waiting ? "—" : pct(k.efficiency), "done / (days x 4)");
         html += kpi("Average", waiting ? "—" : dash(k.average), "work orders / day");
@@ -419,6 +433,13 @@
         html += "</section>";
         app.innerHTML = html;
 
+        var shareBtn = document.getElementById("whatsapp");
+        if (shareBtn) {
+          shareBtn.onclick = function (event) {
+            event.preventDefault();
+            shareOnWhatsApp(shareBtn.getAttribute("href"));
+          };
+        }
         app.querySelectorAll("[data-sort]").forEach(function (btn) {
           btn.onclick = function () { sort = btn.getAttribute("data-sort"); render(); };
         });
@@ -429,6 +450,100 @@
             render();
           };
         });
+      }
+
+      function totalCompleted() {
+        var k = data.kpis || {};
+        var total = k.workOrders || 0;
+        if (!data.todayClosed) total += k.todayWorkOrders || 0;
+        return total;
+      }
+
+      function sharePeople() {
+        return (data.todayRows || []).slice().sort(function (a, b) {
+          return (b.actual || 0) - (a.actual || 0) || String(a.name || "").localeCompare(String(b.name || ""));
+        });
+      }
+
+      function shareText() {
+        var lines = ["PM progress · " + (data.todayLabel || "today"), "", "Total completed: " + totalCompleted(), "Today completed: " + ((data.kpis || {}).todayWorkOrders || 0), ""];
+        sharePeople().forEach(function (row) {
+          lines.push(lineName(row) + "  " + row.actual);
+        });
+        return lines.join("\n");
+      }
+
+      function whatsAppHref() {
+        return "https://wa.me/?text=" + encodeURIComponent(shareText());
+      }
+
+      function drawShareCard() {
+        var people = sharePeople();
+        var canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 780 + people.length * 120;
+        var g = canvas.getContext("2d");
+        g.fillStyle = "#0a3d3c";
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.fillStyle = "#ffffff";
+        g.fillRect(48, 48, canvas.width - 96, canvas.height - 96);
+        g.fillStyle = "#0f6b66";
+        g.font = "700 36px system-ui, sans-serif";
+        g.fillText("NTE PM", 96, 140);
+        g.fillStyle = "#142523";
+        g.font = "800 64px system-ui, sans-serif";
+        g.fillText(data.todayLabel || "Today", 96, 220);
+        g.fillStyle = "#5d706d";
+        g.font = "700 32px system-ui, sans-serif";
+        g.fillText("Total completed", 96, 340);
+        g.fillText("Today completed", 620, 340);
+        g.fillStyle = "#0a3d3c";
+        g.font = "800 92px system-ui, sans-serif";
+        g.fillText(String(totalCompleted()), 96, 450);
+        g.fillText(String((data.kpis || {}).todayWorkOrders || 0), 620, 450);
+        g.fillStyle = "#5d706d";
+        g.font = "700 28px system-ui, sans-serif";
+        g.fillText("since 1 Nov", 96, 500);
+        g.strokeStyle = "#d5e2de";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(96, 550);
+        g.lineTo(canvas.width - 96, 550);
+        g.stroke();
+        g.fillStyle = "#5d706d";
+        g.font = "700 32px system-ui, sans-serif";
+        g.fillText("Each person today", 96, 620);
+        people.forEach(function (row, index) {
+          var y = 720 + index * 120;
+          g.fillStyle = "#142523";
+          g.font = "800 48px system-ui, sans-serif";
+          g.fillText(lineName(row), 96, y);
+          g.fillStyle = "#0f6b66";
+          g.font = "800 56px system-ui, sans-serif";
+          g.textAlign = "right";
+          g.fillText(String(row.actual), canvas.width - 96, y);
+          g.textAlign = "left";
+        });
+        return canvas;
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        var parts = dataUrl.split(",");
+        var mime = parts[0].match(/:(.*?);/)[1];
+        var bin = atob(parts[1]);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      }
+
+      function shareOnWhatsApp(fallbackHref) {
+        var text = shareText();
+        var file = new File([dataUrlToBlob(drawShareCard().toDataURL("image/png"))], "pm-progress.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "PM progress", text: text }).catch(function () {});
+          return;
+        }
+        window.location.href = fallbackHref;
       }
 
       function lineName(person) {
