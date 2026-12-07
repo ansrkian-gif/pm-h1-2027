@@ -1,5 +1,5 @@
 window.DASHBOARD_DATA = {
-  "generatedAt": "2026-12-06 23:01:14",
+  "generatedAt": "2026-12-07 09:37:59",
   "sourceFile": "extract.xlsx",
   "cycle": {
     "start": "2026-08-01",
@@ -12,11 +12,11 @@ window.DASHBOARD_DATA = {
     "excludeWeekday": 5
   },
   "fmeTotals": {
-    "Javeed": 388,
-    "Saji": 386,
-    "Eldo": 379,
-    "Peter": 373,
-    "Azzam": 369,
+    "Javeed": 390,
+    "Saji": 388,
+    "Eldo": 381,
+    "Peter": 375,
+    "Azzam": 370,
     "AbdulNazar": 161,
     "Mohd+Nabi": 157
   },
@@ -31,8 +31,8 @@ window.DASHBOARD_DATA = {
       "smallCellExpectedEntries": 1
     },
     "subcategoryTotals": {
-      "OGK Active General": 2174,
-      "OGK Passive General": 2148,
+      "OGK Active General": 2183,
+      "OGK Passive General": 2157,
       "OGK Active Small Cell /Book RRU/Easy Macro": 65
     },
     "smallCell": {
@@ -370,7 +370,7 @@ window.DASHBOARD_DATA = {
       "duplicateCount": 0
     },
     "generalPairs": {
-      "completeSiteCount": 2136,
+      "completeSiteCount": 2145,
       "incompleteSiteCount": 0,
       "missingPassiveCount": 0,
       "missingActiveCount": 0,
@@ -1238,9 +1238,117 @@ window.DASHBOARD_DATA = {
       ]
     },
     "otherSiteCount": 0,
-    "totalSites": 2201
+    "totalSites": 2210
   },
   "workOrders": [
+    {
+      "taskId": "PM-20261207-00000083",
+      "title": "2919_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "2919",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Saji",
+      "fmeShort": "Saji",
+      "completeTime": "2026-12-07 11:50:10",
+      "completeDate": "2026-12-07",
+      "assignTo": "Saji Joseph"
+    },
+    {
+      "taskId": "PM-20261207-00000080",
+      "title": "3628_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "3628",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Saji",
+      "fmeShort": "Saji",
+      "completeTime": "2026-12-07 09:26:16",
+      "completeDate": "2026-12-07",
+      "assignTo": "Saji Joseph"
+    },
+    {
+      "taskId": "PM-20261207-00000074",
+      "title": "1664_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "1664",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Peter",
+      "fmeShort": "Peter",
+      "completeTime": "2026-12-07 09:48:39",
+      "completeDate": "2026-12-07",
+      "assignTo": "Peter Kunnath M K Mathai"
+    },
+    {
+      "taskId": "PM-20261207-00000067",
+      "title": "1220_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "1220",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Peter",
+      "fmeShort": "Peter",
+      "completeTime": "2026-12-07 11:58:24",
+      "completeDate": "2026-12-07",
+      "assignTo": "Peter Kunnath M K Mathai"
+    },
+    {
+      "taskId": "PM-20261207-00000062",
+      "title": "5818_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "5818",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Javeed",
+      "fmeShort": "Javeed",
+      "completeTime": "2026-12-07 11:13:41",
+      "completeDate": "2026-12-07",
+      "assignTo": "Mohammed Javeed Shaik"
+    },
+    {
+      "taskId": "PM-20261207-00000061",
+      "title": "3781_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "3781",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Javeed",
+      "fmeShort": "Javeed",
+      "completeTime": "2026-12-07 08:58:47",
+      "completeDate": "2026-12-07",
+      "assignTo": "Mohammed Javeed Shaik"
+    },
+    {
+      "taskId": "PM-20261207-00000055",
+      "title": "2340_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "2340",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Eldo",
+      "fmeShort": "Eldo",
+      "completeTime": "2026-12-07 10:37:09",
+      "completeDate": "2026-12-07",
+      "assignTo": "Eldo Chundattu Varghese"
+    },
+    {
+      "taskId": "PM-20261207-00000051",
+      "title": "0068_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "0068",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Azzam",
+      "fmeShort": "Azzam",
+      "completeTime": "2026-12-07 08:39:19",
+      "completeDate": "2026-12-07",
+      "assignTo": "Azzam Mushtaque M M Ali Momin"
+    },
+    {
+      "taskId": "PM-20261207-00000047",
+      "title": "2740_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "2740",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Eldo",
+      "fmeShort": "Eldo",
+      "completeTime": "2026-12-07 08:34:42",
+      "completeDate": "2026-12-07",
+      "assignTo": "Eldo Chundattu Varghese"
+    },
     {
       "taskId": "PM-20261206-00000026",
       "title": "RS30042_OGK Active and Passive Routine Maintenance_2027-01-31",
