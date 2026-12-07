@@ -3,8 +3,10 @@ name: Daily PM H1 dashboard
 on:
   workflow_dispatch:
   schedule:
-    # 17:00 UTC = 20:00 Kuwait
-    - cron: "0 17 * * *"
+    # 11:11 UTC = 14:11 Kuwait. The job then waits until 20:00 Kuwait.
+    # GitHub often starts a 17:00 UTC cron hours late, so the clock is earlier
+    # and the download itself is held until 8:00 PM.
+    - cron: "11 11 * * *"
   issues:
     types: [opened]
   issue_comment:
@@ -27,6 +29,7 @@ jobs:
         )
       )
     runs-on: ubuntu-latest
+    timeout-minutes: 420
     steps:
       - name: Note refresh request
         if: github.event_name == 'issues' || github.event_name == 'issue_comment'
@@ -48,7 +51,61 @@ jobs:
       - name: Install
         working-directory: cloud
         run: npm install && npx playwright install --with-deps chromium
+      - name: Wait until 8:00 PM Kuwait
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - << 'PY'
+          import time
+          from datetime import datetime, timezone, timedelta
+          kuwait = timezone(timedelta(hours=3))
+          target = datetime.now(kuwait).replace(hour=20, minute=0, second=0, microsecond=0)
+          while True:
+              now = datetime.now(kuwait)
+              left = (target - now).total_seconds()
+              if left <= 0:
+                  print("It is 8:00 PM Kuwait or later. Starting the download.", flush=True)
+                  break
+              if left > 7 * 3600:
+                  print("The 8:00 PM window was missed. Starting the download now.", flush=True)
+                  break
+              print(f"Waiting until 8:00 PM Kuwait. {int(left)} seconds left.", flush=True)
+              time.sleep(min(300, left))
+          PY
+      - name: Skip if tonight's notification already went out
+        id: night
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          GO=$(python3 - << 'PY'
+          import json, os, subprocess
+          from datetime import datetime, timezone
+          raw = subprocess.check_output([
+              "gh", "run", "list",
+              "--repo", os.environ["GITHUB_REPOSITORY"],
+              "--workflow", "daily.yml",
+              "--limit", "10",
+              "--json", "databaseId,conclusion,updatedAt",
+          ], text=True)
+          now = datetime.now(timezone.utc)
+          current = int(os.environ["GITHUB_RUN_ID"])
+          go = "true"
+          for row in json.loads(raw):
+              if int(row["databaseId"]) == current or row.get("conclusion") != "success":
+                  continue
+              updated = datetime.fromisoformat(row["updatedAt"].replace("Z", "+00:00"))
+              if (now - updated).total_seconds() < 3 * 3600:
+                  go = "false"
+                  break
+          print(go)
+          PY
+          )
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+          if [ "$GO" = "false" ]; then
+            echo "A refresh already finished in the last 3 hours. No second popup."
+          fi
       - name: Pull OWS extract
+        if: github.event_name != 'schedule' || steps.night.outputs.go == 'true'
         working-directory: cloud
         env:
           OWS_URL: ${{ secrets.OWS_URL }}
@@ -58,6 +115,7 @@ jobs:
           OWS_SEARCH: "_OGK Active and Passive"
         run: node fetch-ows.mjs
       - name: Build NTE dashboard and ntfy
+        if: github.event_name != 'schedule' || steps.night.outputs.go == 'true'
         env:
           EXTRACT_PATH: ${{ github.workspace }}/cloud/extract.xlsx
           DASHBOARD_PIN: ${{ secrets.DASHBOARD_PIN }}
@@ -73,6 +131,7 @@ jobs:
           sed -i "s/__BUILD_STAMP__/${STAMP}/g" dashboard/index.html dashboard/alert.html dashboard/site.html
           python3 scripts/daily_alert.py
       - name: Build November phone dashboard
+        if: github.event_name != 'schedule' || steps.night.outputs.go == 'true'
         shell: pwsh
         env:
           EXTRACT_PATH: ${{ github.workspace }}/cloud/extract.xlsx
@@ -89,7 +148,7 @@ jobs:
             cloud/*.txt
           if-no-files-found: ignore
       - name: Publish phone page
-        if: success()
+        if: success() && (github.event_name != 'schedule' || steps.night.outputs.go == 'true')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -109,7 +168,7 @@ jobs:
           git commit -m "Daily OWS dashboard refresh"
           git push
       - name: Send the phone popup
-        if: success()
+        if: success() && (github.event_name != 'schedule' || steps.night.outputs.go == 'true')
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
