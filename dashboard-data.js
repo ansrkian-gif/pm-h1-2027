@@ -1,5 +1,5 @@
 window.DASHBOARD_DATA = {
-  "generatedAt": "2026-12-07 16:11:07",
+  "generatedAt": "2026-12-08 00:32:02",
   "sourceFile": "extract.xlsx",
   "cycle": {
     "start": "2026-08-01",
@@ -16,7 +16,7 @@ window.DASHBOARD_DATA = {
     "Saji": 390,
     "Eldo": 383,
     "Peter": 377,
-    "Azzam": 372,
+    "Azzam": 371,
     "AbdulNazar": 161,
     "Mohd+Nabi": 157
   },
@@ -33,11 +33,11 @@ window.DASHBOARD_DATA = {
     "subcategoryTotals": {
       "OGK Active General": 2192,
       "OGK Passive General": 2166,
-      "OGK Active Small Cell /Book RRU/Easy Macro": 66
+      "OGK Active Small Cell /Book RRU/Easy Macro": 65
     },
     "smallCell": {
       "label": "OGK Active Small Cell /Book RRU/Easy Macro",
-      "woCount": 66,
+      "woCount": 65,
       "siteCount": 65,
       "sites": [
         {
@@ -272,7 +272,7 @@ window.DASHBOARD_DATA = {
         },
         {
           "siteId": "6530",
-          "woCount": 2,
+          "woCount": 1,
           "subcategory": "OGK Active Small Cell /Book RRU/Easy Macro"
         },
         {
@@ -366,13 +366,8 @@ window.DASHBOARD_DATA = {
           "subcategory": "OGK Active Small Cell /Book RRU/Easy Macro"
         }
       ],
-      "duplicateSites": [
-        {
-          "siteId": "6530",
-          "woCount": 2
-        }
-      ],
-      "duplicateCount": 1
+      "duplicateSites": [],
+      "duplicateCount": 0
     },
     "generalPairs": {
       "completeSiteCount": 2154,
@@ -1507,18 +1502,6 @@ window.DASHBOARD_DATA = {
       "completeOperator": "P5-1_PM_NTE_SBK_Azzam",
       "fmeShort": "Azzam",
       "completeTime": "2026-12-06 14:01:28",
-      "completeDate": "2026-12-06",
-      "assignTo": "Azzam Mushtaque M M Ali Momin"
-    },
-    {
-      "taskId": "PM-20261205-00000180",
-      "title": "6530_OGK Active and Passive Routine Maintenance_2027-01-31",
-      "siteId": "6530",
-      "taskSubcategory": "OGK Active Small Cell /Book RRU/Easy Macro",
-      "status": "completed",
-      "completeOperator": "P5-1_PM_NTE_SBK_Azzam",
-      "fmeShort": "Azzam",
-      "completeTime": "2026-12-06 14:41:30",
       "completeDate": "2026-12-06",
       "assignTo": "Azzam Mushtaque M M Ali Momin"
     },
