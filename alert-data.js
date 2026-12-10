@@ -1,23 +1,22 @@
 window.ALERT_DATA = {
-  "id": "2026-12-09-15-3-0-53-1796824496",
+  "id": "2026-12-10-0-7-0-53-1796866289",
   "friday": false,
-  "closed": 15,
+  "closed": 0,
   "target": 21,
   "achieved": false,
   "behind": [
     "AbdulNazar 0/3 (-3)",
+    "Azzam 0/3 (-3)",
+    "Eldo 0/3 (-3)",
+    "Javeed 0/3 (-3)",
     "Mohd+Nabi 0/3 (-3)",
+    "Peter 0/3 (-3)",
     "Saji 0/3 (-3)"
   ],
-  "on_track": [
-    "Azzam 3/3",
-    "Eldo 4/3",
-    "Javeed 4/3",
-    "Peter 4/3"
-  ],
-  "date": "2026-12-09",
-  "dayName": "Wed 09 Dec",
-  "generatedAt": "2026-12-09 13:54:56",
+  "on_track": [],
+  "date": "2026-12-10",
+  "dayName": "Thu 10 Dec",
+  "generatedAt": "2026-12-10 01:31:29",
   "incompletePairCount": 0,
   "missingPassiveCount": 0,
   "missingActiveCount": 0,
@@ -25,7 +24,7 @@ window.ALERT_DATA = {
   "smallCellSiteCount": 70,
   "smallCellWoCount": 70,
   "smallCellDuplicateCount": 0,
-  "pairCompleteCount": 2182,
+  "pairCompleteCount": 2183,
   "exemptedWoCount": 106,
   "exemptedSiteIdCount": 53
 };

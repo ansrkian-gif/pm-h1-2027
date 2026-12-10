@@ -1,5 +1,5 @@
 window.DASHBOARD_DATA = {
-  "generatedAt": "2026-12-09 13:54:56",
+  "generatedAt": "2026-12-10 01:31:28",
   "sourceFile": "extract.xlsx",
   "cycle": {
     "start": "2026-08-01",
@@ -16,7 +16,7 @@ window.DASHBOARD_DATA = {
     "Saji": 394,
     "Eldo": 391,
     "Peter": 385,
-    "Azzam": 377,
+    "Azzam": 378,
     "AbdulNazar": 161,
     "Mohd+Nabi": 157
   },
@@ -31,8 +31,8 @@ window.DASHBOARD_DATA = {
       "smallCellExpectedEntries": 1
     },
     "subcategoryTotals": {
-      "OGK Active General": 2220,
-      "OGK Passive General": 2194,
+      "OGK Active General": 2221,
+      "OGK Passive General": 2195,
       "OGK Active Small Cell /Book RRU/Easy Macro": 70
     },
     "smallCell": {
@@ -395,7 +395,7 @@ window.DASHBOARD_DATA = {
       "duplicateCount": 0
     },
     "generalPairs": {
-      "completeSiteCount": 2182,
+      "completeSiteCount": 2183,
       "incompleteSiteCount": 0,
       "missingPassiveCount": 0,
       "missingActiveCount": 0,
@@ -1263,9 +1263,21 @@ window.DASHBOARD_DATA = {
       ]
     },
     "otherSiteCount": 0,
-    "totalSites": 2252
+    "totalSites": 2253
   },
   "workOrders": [
+    {
+      "taskId": "PM-20261209-00000065",
+      "title": "2924_OGK Active and Passive Routine Maintenance_2027-01-31",
+      "siteId": "2924",
+      "taskSubcategory": "OGK Passive General",
+      "status": "completed",
+      "completeOperator": "P5-1_PM_NTE_SBK_Azzam",
+      "fmeShort": "Azzam",
+      "completeTime": "2026-12-09 17:59:34",
+      "completeDate": "2026-12-09",
+      "assignTo": "Azzam Mushtaque M M Ali Momin"
+    },
     {
       "taskId": "PM-20261209-00000047",
       "title": "6636_OGK Active and Passive Routine Maintenance_2027-01-31",
