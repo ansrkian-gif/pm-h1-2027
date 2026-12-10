@@ -159,7 +159,7 @@ jobs:
           cp dashboard/dashboard-data.js dashboard/alert-data.js dashboard/site-lookup.js dashboard/pin.js _site/
           mkdir -p _site/issues/1 _site/nov
           cp dashboard/issues/1/index.html _site/issues/1/
-          cp nov/index.html nov/alert.html nov/pin-gate.js nov/sw.js nov/manifest.webmanifest nov/404.html nov/dashboard-data.js nov/alert-data.js nov/pin.js nov/icon-192.png nov/icon-512.png _site/nov/
+          cp nov/index.html nov/view.html nov/alert.html nov/pin-gate.js nov/sw.js nov/manifest.webmanifest nov/404.html nov/dashboard-data.js nov/alert-data.js nov/pin.js nov/icon-192.png nov/icon-512.png _site/nov/
           touch _site/.nojekyll
           cd _site
           git add index.html alert.html site.html sw.js pin-gate.js pin.js manifest.webmanifest dashboard-data.js alert-data.js site-lookup.js 404.html issues/1/index.html .nojekyll

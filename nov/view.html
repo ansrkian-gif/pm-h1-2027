@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a3d3c" />
+  <meta name="robots" content="noindex" />
+  <title>PM progress</title>
+  <script>
+    document.write('<script src="dashboard-data.js?v=' + Date.now() + '"><\/script>');
+  </script>
+  <style>
+    :root {
+      --bg: #e7f0ee; --card: #fff; --ink: #142523; --muted: #5d706d; --line: #d5e2de;
+      --teal: #0f6b66; --deep: #0a3d3c; --good: #1a7a4c; --good-bg: #e5f6ec;
+      --watch: #9a5b08; --watch-bg: #fff4e0; --bad: #b42318; --bad-bg: #fdecea;
+      --pad: max(0.85rem, env(safe-area-inset-left));
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink); background: var(--bg); min-height: 100dvh; font-size: 16px;
+    }
+    header {
+      background: var(--deep); color: #f3faf8;
+      padding: max(0.7rem, env(safe-area-inset-top)) var(--pad) 0.85rem;
+    }
+    .eyebrow { margin: 0; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9fd4cf; font-weight: 700; }
+    h1 { margin: 0.1rem 0 0; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .sub { margin: 0.25rem 0 0; color: #d5e8e4; font-size: 0.84rem; }
+    main { width: min(760px, 100%); margin: 0 auto; padding: 0.8rem var(--pad) calc(1.4rem + env(safe-area-inset-bottom)); }
+    .kpi, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 14px rgba(15, 61, 62, 0.05); }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem; }
+    .kpi { padding: 0.75rem 0.8rem 0.85rem; }
+    .kpi span, .stat span { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 700; }
+    .kpi b { display: block; margin-top: 0.15rem; font-size: 1.7rem; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi small, .note { color: var(--muted); font-size: 0.75rem; }
+    .note { margin: 0.45rem 0 0; font-size: 0.82rem; line-height: 1.4; }
+    .card { padding: 0.85rem; margin-bottom: 0.7rem; }
+    .card h2 { margin: 0 0 0.55rem; font-size: 1rem; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+    .stat { background: #f4f8f7; border-radius: 12px; padding: 0.45rem 0.55rem; }
+    .stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; align-items: end; }
+    .col { display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 0.28rem; }
+    .col .val { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .col .val b { display: block; font-size: 0.95rem; }
+    .col .val.good b { color: var(--good); }
+    .col .val.watch b { color: var(--watch); }
+    .col .val.bad b { color: var(--bad); }
+    .col .val small { display: block; margin-top: 0.12rem; font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+    .shaft { width: min(2.35rem, 100%); height: 7.5rem; background: #e4eeeb; border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+    .shaft i { display: block; width: 100%; }
+    .col .nm { font-size: 0.72rem; font-weight: 800; text-align: center; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.6rem; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+    .row:first-of-type { border-top: 0; }
+    .who { font-weight: 700; }
+    .score { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.15rem; text-align: right; }
+    .score.good { color: var(--good); }
+    .score.bad { color: var(--bad); }
+    .bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: #edf2f1; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+    .bar i.short { background: var(--bad); }
+    .head { display: flex; justify-content: space-between; gap: 0.6rem; align-items: flex-start; }
+    .head h3 { margin: 0; font-size: 1.02rem; }
+    .tag { font-size: 0.72rem; font-weight: 800; border-radius: 999px; padding: 0.2rem 0.5rem; white-space: nowrap; }
+    .tag.GOOD { background: var(--good-bg); color: var(--good); }
+    .tag.WATCH { background: var(--watch-bg); color: var(--watch); }
+    .tag.BAD { background: var(--bad-bg); color: var(--bad); }
+    details { margin-top: 0.7rem; }
+    summary { font-weight: 700; }
+    .days { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.55rem 0 0.15rem; }
+    .day { flex: 0 0 auto; width: 3.3rem; border-radius: 12px; text-align: center; padding: 0.35rem 0.15rem 0.4rem; font-variant-numeric: tabular-nums; }
+    .day b { display: block; font-size: 1rem; }
+    .day small { display: block; font-size: 0.62rem; font-weight: 700; }
+    .day.hit { background: var(--good-bg); color: var(--good); }
+    .day.miss { background: var(--bad-bg); color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">NTE field</p>
+    <h1>PM progress</h1>
+    <p class="sub" id="subline"></p>
+  </header>
+  <main id="app"></main>
+  <script>
+    (function () {
+      var data = window.DASHBOARD_DATA;
+      var app = document.getElementById("app");
+      if (!data) {
+        app.innerHTML = '<section class="card"><h2>Progress is not available yet.</h2></section>';
+        return;
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function dash(v) { return v === null || v === undefined || v === "" ? "—" : String(v); }
+      function pct(v) { return v === null || v === undefined ? "—" : v + "%"; }
+      function lineName(person) {
+        var parts = String(person.name || person.short || "").split(/\s+/).filter(Boolean);
+        if (parts[0] === "Mohammed" && parts[1]) return parts[1];
+        return parts[0] || "FME";
+      }
+      function shapeLabel(shape) {
+        if (shape === "GOOD") return "On target";
+        if (shape === "WATCH") return "Watch";
+        if (shape === "BAD") return "Behind";
+        return "Not started";
+      }
+      function sitePlan() {
+        var start = new Date(2026, 10, 1);
+        var end = new Date(2027, 0, 31);
+        var holidays = { "2027-01-06": true };
+        var days = 0;
+        for (var cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+          var iso = cursor.getFullYear() + "-" + String(cursor.getMonth() + 1).padStart(2, "0") + "-" + String(cursor.getDate()).padStart(2, "0");
+          if (cursor.getDay() === 5 || holidays[iso]) continue;
+          days += 1;
+        }
+        var total = 1592;
+        return { total: total, days: days, teamPerDay: (total / days).toFixed(1), eachPerDay: (total / days / 5).toFixed(1) };
+      }
+      function stat(label, value) {
+        return '<div class="stat"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></div>";
+      }
+      function kpi(label, value, hint) {
+        return '<div class="kpi"><span>' + esc(label) + "</span><b>" + esc(value) + "</b><small>" + esc(hint) + "</small></div>";
+      }
+
+      var k = data.kpis || {};
+      var plan = sitePlan();
+      var people = (data.fme || []).slice().sort(function (a, b) {
+        return (b.efficiency || 0) - (a.efficiency || 0) || String(a.name).localeCompare(String(b.name));
+      });
+      document.getElementById("subline").textContent = (data.todayLabel || "") + (data.generatedAt ? " · " + data.generatedAt : "");
+
+      var html = "";
+      html += '<section class="card"><h2>1 Nov – 31 Jan</h2><div class="stats">';
+      html += stat("Total sites", plan.total.toLocaleString("en-GB"));
+      html += stat("Working days", String(plan.days));
+      html += stat("Team per day", plan.teamPerDay);
+      html += stat("Each person", plan.eachPerDay);
+      html += "</div></section>";
+
+      html += '<section class="kpis">';
+      html += kpi("Efficiency", pct(k.efficiency), "done / (days x 4)");
+      html += kpi("Average", dash(k.average), "work orders / day");
+      html += kpi("Days missed", dash(k.daysMissed), "days under 4");
+      html += kpi("WOs missed", dash(k.totalMissed), "short of 4, added up");
+      html += "</section>";
+
+      if (people.length && people[0].daily && people[0].daily.length) {
+        var axis = people[0].daily;
+        var first = String(axis[0].label || "").replace(/^[A-Za-z]+ /, "");
+        var last = String(axis[axis.length - 1].label || "").replace(/^[A-Za-z]+ /, "");
+        var colors = ["#0f6b66", "#1d4e89", "#c2410c", "#7c3aed", "#be123c"];
+        html += '<section class="card"><h2>' + esc(first) + " – " + esc(last) + '</h2><div class="cols">';
+        people.forEach(function (person, index) {
+          var expected = Number(person.expected) || 0;
+          var actual = Number(person.actual) || 0;
+          var height = expected ? Math.max(0, Math.min(100, Math.round((100 * actual) / expected))) : 0;
+          var tone = person.shape === "GOOD" ? "good" : person.shape === "BAD" ? "bad" : person.shape === "WATCH" ? "watch" : "";
+          html += '<div class="col"><div class="val ' + tone + '"><b>' + pct(person.efficiency) + "</b><small>" + dash(actual) + "/" + dash(expected) + '</small></div>';
+          html += '<div class="shaft"><i style="height:' + height + "%;background:" + colors[index % colors.length] + '"></i></div>';
+          html += '<div class="nm">' + esc(lineName(person)) + "</div></div>";
+        });
+        html += "</div></section>";
+      }
+
+      if ((data.todayRows || []).length) {
+        html += '<section class="card"><h2>' + esc(data.todayLabel || "Today") + "</h2>";
+        (data.todayRows || []).slice().sort(function (a, b) {
+          return (b.actual || 0) - (a.actual || 0) || String(a.name || "").localeCompare(String(b.name || ""));
+        }).forEach(function (row) {
+          var cls = row.rest ? "" : row.hit ? "good" : "bad";
+          var label = row.rest ? (row.actual ? row.actual + " extra" : "Rest") : row.actual + " / " + row.target;
+          var width = row.target ? Math.min(100, Math.round((100 * row.actual) / row.target)) : 0;
+          html += '<div class="row"><div class="who">' + esc(lineName(row)) + '</div><div class="score ' + cls + '">' + esc(label) + "</div>";
+          if (!row.rest) html += '<div class="bar"><i class="' + (row.hit ? "" : "short") + '" style="width:' + width + '%"></i></div>';
+          html += "</div>";
+        });
+        html += "</section>";
+      }
+
+      people.forEach(function (p) {
+        html += '<article class="card"><div class="head"><h3>' + esc(p.name) + '</h3><span class="tag ' + esc(p.shape || "NONE") + '">' + esc(shapeLabel(p.shape)) + "</span></div>";
+        html += '<div class="stats">';
+        html += stat("Efficiency", pct(p.efficiency));
+        html += stat("Average / day", dash(p.average));
+        html += stat("Days missed", dash(p.daysMissed));
+        html += stat("WOs missed", dash(p.totalMissed));
+        html += "</div>";
+        var days = p.daily || [];
+        if (days.length) {
+          html += "<details><summary>Each day</summary><div class=\"days\">";
+          days.forEach(function (d) {
+            html += '<div class="day ' + (d.hit ? "hit" : "miss") + '"><b>' + d.actual + "</b><small>" + esc(String(d.label || "").replace(/^[A-Za-z]+ /, "")) + "</small></div>";
+          });
+          html += "</div></details>";
+        }
+        html += "</article>";
+      });
+
+      app.innerHTML = html;
+    })();
+  </script>
+</body>
+</html>
