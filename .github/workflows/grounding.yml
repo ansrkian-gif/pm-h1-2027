@@ -4,14 +4,8 @@ on:
   workflow_dispatch:
   issues:
     types: [opened]
-  schedule:
-    # GitHub often drops or delays a single daily start. These four give
-    # the 7:05 PM Kuwait alarm several chances to read a fresh score.
-    # Kuwait times: 11:10, 5:10 PM, 6:10 PM, 6:40 PM. The PC can be off.
-    - cron: "10 8 * * *"
-    - cron: "10 14 * * *"
-    - cron: "10 15 * * *"
-    - cron: "40 15 * * *"
+  # No GitHub schedule. GitHub starts those jobs many hours late, in the
+  # morning. This PC starts the download at 6:40 PM Kuwait.
 
 jobs:
   extract:
