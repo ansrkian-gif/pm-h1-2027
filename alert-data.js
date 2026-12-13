@@ -1,5 +1,5 @@
 window.ALERT_DATA = {
-  "id": "2026-12-12-0-7-0-53-1797048746",
+  "id": "2026-12-13-0-7-0-53-1797130371",
   "friday": false,
   "closed": 0,
   "target": 21,
@@ -14,17 +14,17 @@ window.ALERT_DATA = {
     "Saji 0/3 (-3)"
   ],
   "on_track": [],
-  "date": "2026-12-12",
-  "dayName": "Sat 12 Dec",
-  "generatedAt": "2026-12-12 04:12:26",
+  "date": "2026-12-13",
+  "dayName": "Sun 13 Dec",
+  "generatedAt": "2026-12-13 02:52:51",
   "incompletePairCount": 0,
   "missingPassiveCount": 0,
   "missingActiveCount": 0,
   "incompletePairSites": [],
-  "smallCellSiteCount": 71,
-  "smallCellWoCount": 71,
+  "smallCellSiteCount": 73,
+  "smallCellWoCount": 73,
   "smallCellDuplicateCount": 0,
-  "pairCompleteCount": 2198,
+  "pairCompleteCount": 2215,
   "exemptedWoCount": 106,
   "exemptedSiteIdCount": 53
 };
