@@ -1,0 +1,101 @@
+name: Scope close-out midnight export
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 21:05 UTC is 00:05 in Kuwait. The later times retry if GitHub starts late or the pull fails.
+    - cron: "5 21 * * *"
+    - cron: "35 21 * * *"
+    - cron: "5 22 * * *"
+    - cron: "5 23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scope-nightly
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloud/package.json
+      - name: Install
+        working-directory: cloud
+        run: npm install && npx playwright install --with-deps chromium
+      - name: Open the private extract store
+        env:
+          SCOPE_DATA_DEPLOY_KEY: ${{ secrets.SCOPE_DATA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$SCOPE_DATA_DEPLOY_KEY" ]; then
+            echo "SCOPE_DATA_DEPLOY_KEY is not set."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SCOPE_DATA_DEPLOY_KEY" > ~/.ssh/scope_deploy
+          chmod 600 ~/.ssh/scope_deploy
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone --depth 1 git@github.com:ansrkian-gif/scope-h1-2027.git scope-data
+      - name: Work out the finished-day window
+        id: window
+        run: |
+          python3 - << 'PY'
+          import os
+          from datetime import datetime, timezone, timedelta
+          kuwait = timezone(timedelta(hours=3))
+          now = datetime.now(kuwait)
+          to = now.replace(hour=0, minute=0, second=0, microsecond=0)
+          state_path = "scope-data/last-window.txt"
+          raw = "2026-12-18 00:00:00"
+          if os.path.exists(state_path):
+              raw = open(state_path, encoding="utf-8").read().strip() or raw
+          frm = datetime.strptime(raw, "%Y-%m-%d %H:%M:%S")
+          go = "true" if to > frm else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("go=" + go + "\n")
+              handle.write("from=" + frm.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+              handle.write("to=" + to.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+              handle.write("stamp=" + to.strftime("%Y%m%d") + "\n")
+          print("Window " + frm.strftime("%Y-%m-%d %H:%M:%S") + " to " + to.strftime("%Y-%m-%d %H:%M:%S") + ". Export=" + go)
+          PY
+      - name: Pull OWS extract
+        if: steps.window.outputs.go == 'true'
+        working-directory: cloud
+        env:
+          OWS_URL: ${{ secrets.OWS_URL }}
+          OWS_USER: ${{ secrets.OWS_USER }}
+          OWS_PASS: ${{ secrets.OWS_PASS }}
+          OWS_FROM: ${{ steps.window.outputs.from }}
+          OWS_TO: ${{ steps.window.outputs.to }}
+          OWS_SEARCH: "_OGK Active and Passive"
+          OWS_OUT: ${{ github.workspace }}/scope-extract.xlsx
+        run: node fetch-ows.mjs
+      - name: Save the extract privately
+        if: steps.window.outputs.go == 'true'
+        env:
+          SCOPE_DATA_DEPLOY_KEY: ${{ secrets.SCOPE_DATA_DEPLOY_KEY }}
+        run: |
+          test -s scope-extract.xlsx
+          mkdir -p scope-data/extracts
+          cp scope-extract.xlsx "scope-data/extracts/ows-${{ steps.window.outputs.stamp }}.xlsx"
+          printf '%s\n' "${{ steps.window.outputs.to }}" > scope-data/last-window.txt
+          cd scope-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracts last-window.txt
+          if git diff --cached --quiet; then
+            echo "Private store already has this window."
+            exit 0
+          fi
+          git commit -m "Scope extract through ${{ steps.window.outputs.to }}"
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push
+      - name: Remove extract copies from the runner
+        if: always()
+        run: rm -f scope-extract.xlsx cloud/extract.xlsx cloud/*.png cloud/*.txt

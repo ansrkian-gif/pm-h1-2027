@@ -4,7 +4,9 @@ import { fileURLToPath } from "url";
 import { chromium } from "playwright";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outFile = path.join(__dirname, "extract.xlsx");
+const outFile = process.env.OWS_OUT
+  ? path.resolve(process.env.OWS_OUT)
+  : path.join(__dirname, "extract.xlsx");
 const base = (process.env.OWS_URL || "https://106d-sg.teleows.com/").replace(/\/$/, "");
 const queryHash = "#/WFMBase_custom/mission_control_service_separate/Query Task Ooredoo";
 const homeUrl = `${base}/portal-web/portal/homepage.html${queryHash}`;
@@ -12,10 +14,12 @@ const user = process.env.OWS_USER;
 const pass = process.env.OWS_PASS;
 const fromRaw = (process.env.OWS_FROM || "2026-08-01 00:00:00").trim();
 const fromDate = /\d{2}:\d{2}:\d{2}/.test(fromRaw) ? fromRaw : `${fromRaw} 00:00:00`;
+const toRaw = (process.env.OWS_TO || "").trim();
+const toDate = !toRaw ? "" : (/\d{2}:\d{2}:\d{2}/.test(toRaw) ? toRaw : `${toRaw} 00:00:00`);
 const searchText = process.env.OWS_SEARCH || "_OGK Active and Passive";
 
 if (!user || !pass) {
-  console.error("OWS_USER and OWS_PASS must be set as cloud secrets.");
+  console.error("OWS_USER and OWS_PASS are required.");
   process.exit(1);
 }
 
@@ -479,7 +483,7 @@ try {
     await closeOverlays(page, ows);
   }
   await owsFillDates("Creation Time From", "2026-08-01 00:00:00", "2027-01-31 23:59:59");
-  await owsFillDates("Completion Time Form", fromDate, "");
+  await owsFillDates("Completion Time Form", fromDate, toDate);
   await closeOverlays(page, ows);
 
   await shot(page, "03-filters.png");
