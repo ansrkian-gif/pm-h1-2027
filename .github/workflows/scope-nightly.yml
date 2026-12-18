@@ -105,7 +105,19 @@ jobs:
           json.dump(src, open("scope-data/track-data.json", "w", encoding="utf-8"))
           PY
           python3 scope-data/encrypt_payload.py scope-data/track-data.json track.enc
-          rm -f scope-data/dashboard-data.json scope-data/track-data.json
+          python3 - << 'PY'
+          import json
+          src = json.load(open("scope-data/dashboard-data.json", encoding="utf-8"))
+          board = src.get("accessBoard")
+          if not board:
+              raise SystemExit("Access board is missing.")
+          for banned in ("sites", "pending", "address"):
+              if banned in board:
+                  raise SystemExit("Access board contains site lookup data.")
+          json.dump(board, open("scope-data/access-data.json", "w", encoding="utf-8"))
+          PY
+          python3 scope-data/encrypt_payload.py scope-data/access-data.json access.enc
+          rm -f scope-data/dashboard-data.json scope-data/track-data.json scope-data/access-data.json
       - name: Save the database privately
         run: |
           cd scope-data
@@ -131,13 +143,14 @@ jobs:
           chmod 600 ~/.ssh/scope_mobile
           GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_mobile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
             git clone --depth 1 git@github.com:ansrkian-gif/scope-h1-2027-mobile.git scope-mobile
-          cp scope-data/mobile/index.html scope-data/mobile/track.html scope-data/mobile/manifest.webmanifest scope-data/mobile/.nojekyll scope-mobile/
+          cp scope-data/mobile/index.html scope-data/mobile/track.html scope-data/mobile/access.html scope-data/mobile/manifest.webmanifest scope-data/mobile/.nojekyll scope-mobile/
           cp payload.enc scope-mobile/payload.enc
           cp track.enc scope-mobile/track.enc
+          cp access.enc scope-mobile/access.enc
           cd scope-mobile
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html track.html manifest.webmanifest .nojekyll payload.enc track.enc
+          git add index.html track.html access.html manifest.webmanifest .nojekyll payload.enc track.enc access.enc
           if git diff --cached --quiet; then
             echo "Phone dashboard already current."
             exit 0
@@ -146,4 +159,4 @@ jobs:
           GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_mobile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push
       - name: Remove extract copies from the runner
         if: always()
-        run: rm -f scope-extract.xlsx payload.enc track.enc cloud/extract.xlsx cloud/*.png cloud/*.txt
+        run: rm -f scope-extract.xlsx payload.enc track.enc access.enc cloud/extract.xlsx cloud/*.png cloud/*.txt
