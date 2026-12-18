@@ -62,7 +62,7 @@ jobs:
           raw = "2026-12-18 00:00:00"
           if os.path.exists(state_path):
               raw = open(state_path, encoding="utf-8").read().strip() or raw
-          frm = datetime.strptime(raw, "%Y-%m-%d %H:%M:%S")
+          frm = datetime.strptime(raw, "%Y-%m-%d %H:%M:%S").replace(tzinfo=kuwait)
           go = "true" if to > frm else "false"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
               handle.write("go=" + go + "\n")
