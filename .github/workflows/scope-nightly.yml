@@ -96,6 +96,10 @@ jobs:
           else
             python3 scope-data/build_report.py scope-data/scope.db scope-data/dashboard-data.json
           fi
+          if [ -s scope-data/dash-pass.txt ]; then
+            SCOPE_DASH_KEY="$(tr -d '\r\n' < scope-data/dash-pass.txt)"
+            export SCOPE_DASH_KEY
+          fi
           python3 scope-data/encrypt_payload.py scope-data/dashboard-data.json payload.enc
           python3 - << 'PY'
           import json
