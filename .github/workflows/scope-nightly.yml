@@ -27,10 +27,15 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: cloud/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install
         working-directory: cloud
         run: npm install && npx playwright install --with-deps chromium
-      - name: Open the private extract store
+      - name: Install report tools
+        run: python3 -m pip install openpyxl cryptography
+      - name: Open the private database
         env:
           SCOPE_DATA_DEPLOY_KEY: ${{ secrets.SCOPE_DATA_DEPLOY_KEY }}
         run: |
@@ -43,6 +48,7 @@ jobs:
           chmod 600 ~/.ssh/scope_deploy
           GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
             git clone --depth 1 git@github.com:ansrkian-gif/scope-h1-2027.git scope-data
+          test -f scope-data/scope.db
       - name: Work out the finished-day window
         id: window
         run: |
@@ -77,25 +83,57 @@ jobs:
           OWS_SEARCH: "_OGK Active and Passive"
           OWS_OUT: ${{ github.workspace }}/scope-extract.xlsx
         run: node fetch-ows.mjs
-      - name: Save the extract privately
-        if: steps.window.outputs.go == 'true'
+      - name: Update the database and rebuild the phone dashboard
         env:
-          SCOPE_DATA_DEPLOY_KEY: ${{ secrets.SCOPE_DATA_DEPLOY_KEY }}
+          SCOPE_DASH_KEY: ${{ secrets.SCOPE_DASH_KEY }}
         run: |
-          test -s scope-extract.xlsx
-          mkdir -p scope-data/extracts
-          cp scope-extract.xlsx "scope-data/extracts/ows-${{ steps.window.outputs.stamp }}.xlsx"
-          printf '%s\n' "${{ steps.window.outputs.to }}" > scope-data/last-window.txt
+          if [ "${{ steps.window.outputs.go }}" = "true" ]; then
+            test -s scope-extract.xlsx
+            mkdir -p scope-data/extracts
+            cp scope-extract.xlsx "scope-data/extracts/ows-${{ steps.window.outputs.stamp }}.xlsx"
+            python3 scope-data/build_report.py scope-data/scope.db scope-data/dashboard-data.json scope-extract.xlsx
+            printf '%s\n' "${{ steps.window.outputs.to }}" > scope-data/last-window.txt
+          else
+            python3 scope-data/build_report.py scope-data/scope.db scope-data/dashboard-data.json
+          fi
+          python3 scope-data/encrypt_payload.py scope-data/dashboard-data.json payload.enc
+          rm -f scope-data/dashboard-data.json
+      - name: Save the database privately
+        run: |
           cd scope-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add extracts last-window.txt
+          git add scope.db last-window.txt extracts
           if git diff --cached --quiet; then
-            echo "Private store already has this window."
+            echo "Private database already current."
+          else
+            git commit -m "Scope database update"
+            GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push
+          fi
+      - name: Publish the phone dashboard
+        env:
+          SCOPE_MOBILE_DEPLOY_KEY: ${{ secrets.SCOPE_MOBILE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$SCOPE_MOBILE_DEPLOY_KEY" ]; then
+            echo "SCOPE_MOBILE_DEPLOY_KEY is not set."
+            exit 1
+          fi
+          printf '%s\n' "$SCOPE_MOBILE_DEPLOY_KEY" > ~/.ssh/scope_mobile
+          chmod 600 ~/.ssh/scope_mobile
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_mobile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone --depth 1 git@github.com:ansrkian-gif/scope-h1-2027-mobile.git scope-mobile
+          cp scope-data/mobile/index.html scope-data/mobile/manifest.webmanifest scope-data/mobile/.nojekyll scope-mobile/
+          cp payload.enc scope-mobile/payload.enc
+          cd scope-mobile
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.webmanifest .nojekyll payload.enc
+          if git diff --cached --quiet; then
+            echo "Phone dashboard already current."
             exit 0
           fi
-          git commit -m "Scope extract through ${{ steps.window.outputs.to }}"
-          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push
+          git commit -m "Refresh phone dashboard"
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_mobile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push
       - name: Remove extract copies from the runner
         if: always()
-        run: rm -f scope-extract.xlsx cloud/extract.xlsx cloud/*.png cloud/*.txt
+        run: rm -f scope-extract.xlsx payload.enc cloud/extract.xlsx cloud/*.png cloud/*.txt
