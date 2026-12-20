@@ -1,22 +1,22 @@
-name: Scope close-out midnight export
+name: Scope close-out 8 PM export
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "now pulls from the last extract to this moment. midnight pulls through 12 AM."
+        description: "now pulls from the last extract to this moment. daily pulls through 8 PM."
         required: false
         default: now
         type: choice
         options:
-          - midnight
+          - daily
           - now
   schedule:
-    # 21:05 UTC is 00:05 in Kuwait. The later times retry if GitHub starts late or the pull fails.
-    - cron: "5 21 * * *"
-    - cron: "35 21 * * *"
-    - cron: "5 22 * * *"
-    - cron: "5 23 * * *"
+    # 17:05 UTC is 20:05 in Kuwait. The later times retry if GitHub starts late or the pull fails.
+    - cron: "5 17 * * *"
+    - cron: "35 17 * * *"
+    - cron: "5 18 * * *"
+    - cron: "5 19 * * *"
 
 permissions:
   contents: read
@@ -61,18 +61,20 @@ jobs:
       - name: Work out the finished-day window
         id: window
         env:
-          REFRESH_MODE: ${{ github.event.inputs.mode || 'midnight' }}
+          REFRESH_MODE: ${{ github.event.inputs.mode || 'daily' }}
         run: |
           python3 - << 'PY'
           import os
           from datetime import datetime, timezone, timedelta
           kuwait = timezone(timedelta(hours=3))
           now = datetime.now(kuwait)
-          mode = (os.environ.get("REFRESH_MODE") or "midnight").strip() or "midnight"
+          mode = (os.environ.get("REFRESH_MODE") or "daily").strip() or "daily"
           if mode == "now":
               to = now.replace(microsecond=0)
           else:
-              to = now.replace(hour=0, minute=0, second=0, microsecond=0)
+              to = now.replace(hour=20, minute=0, second=0, microsecond=0)
+              if now < to:
+                  to = to - timedelta(days=1)
           state_path = "scope-data/last-window.txt"
           raw = "2026-12-18 00:00:00"
           if os.path.exists(state_path):
