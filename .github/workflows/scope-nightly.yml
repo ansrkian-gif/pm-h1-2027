@@ -12,13 +12,13 @@ on:
           - daily
           - now
   schedule:
-    # 11:11 UTC is 14:11 Kuwait. GitHub often starts a cron hours late, so the
-    # job starts in the afternoon and waits until 8:00 PM Kuwait to download.
-    # The later times catch up if the afternoon start is dropped.
-    - cron: "11 11 * * *"
-    - cron: "11 17 * * *"
-    - cron: "11 18 * * *"
-    - cron: "11 19 * * *"
+    # 17:05 UTC is 20:05 Kuwait. Attempts stay between 8:00 PM and 10:00 PM.
+    # The later times retry if GitHub starts late or the pull fails.
+    - cron: "5 17 * * *"
+    - cron: "35 17 * * *"
+    - cron: "5 18 * * *"
+    - cron: "35 18 * * *"
+    - cron: "5 19 * * *"
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 420
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,26 +60,6 @@ jobs:
           GIT_SSH_COMMAND="ssh -i $HOME/.ssh/scope_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
             git clone --depth 1 git@github.com:ansrkian-gif/scope-h1-2027.git scope-data
           test -f scope-data/scope.db
-      - name: Wait until 8:00 PM Kuwait
-        if: github.event_name == 'schedule'
-        run: |
-          python3 - << 'PY'
-          import time
-          from datetime import datetime, timezone, timedelta
-          kuwait = timezone(timedelta(hours=3))
-          target = datetime.now(kuwait).replace(hour=20, minute=0, second=0, microsecond=0)
-          while True:
-              now = datetime.now(kuwait)
-              left = (target - now).total_seconds()
-              if left <= 0:
-                  print("It is 8:00 PM Kuwait or later. Starting the download.", flush=True)
-                  break
-              if left > 7 * 3600:
-                  print("The 8:00 PM window was missed. Starting the download now.", flush=True)
-                  break
-              print(f"Waiting until 8:00 PM Kuwait. {int(left)} seconds left.", flush=True)
-              time.sleep(min(300, left))
-          PY
       - name: Work out the finished-day window
         id: window
         env:
