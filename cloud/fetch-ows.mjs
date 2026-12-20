@@ -531,7 +531,7 @@ try {
   };
   context.on("response", onRes);
 
-  const downloadPromise = page.waitForEvent("download", { timeout: 90000 }).catch(() => null);
+  const downloadPromise = page.waitForEvent("download", { timeout: 180000 }).catch(() => null);
   const popupPromise = page.waitForEvent("popup", { timeout: 20000 }).catch(() => null);
 
   await dumpLayers(page, "layers pre-export");
@@ -546,7 +546,7 @@ try {
   let download = await downloadPromise;
   if (!download) {
     const popup = await popupPromise;
-    if (popup) download = await popup.waitForEvent("download", { timeout: 120000 }).catch(() => null);
+    if (popup) download = await popup.waitForEvent("download", { timeout: 180000 }).catch(() => null);
   }
   if (download) {
     await download.saveAs(outFile);
