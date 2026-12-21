@@ -11,9 +11,11 @@ on:
         options:
           - daily
           - now
+  repository_dispatch:
+    types: [scope-daily]
   schedule:
-    # 17:05 UTC is 20:05 Kuwait. Attempts stay between 8:00 PM and 10:00 PM.
-    # The later times retry if GitHub starts late or the pull fails.
+    # Backup only. GitHub often starts these late or drops them.
+    # The 8:00 PM to 10:00 PM start is sent from outside GitHub.
     - cron: "5 17 * * *"
     - cron: "35 17 * * *"
     - cron: "5 18 * * *"
@@ -63,7 +65,7 @@ jobs:
       - name: Work out the finished-day window
         id: window
         env:
-          REFRESH_MODE: ${{ github.event.inputs.mode || 'daily' }}
+          REFRESH_MODE: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.mode || 'now') || 'daily' }}
         run: |
           python3 - << 'PY'
           import os
