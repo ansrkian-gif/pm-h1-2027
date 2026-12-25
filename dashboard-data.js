@@ -1,5 +1,5 @@
 window.DASHBOARD_DATA = {
-  "generatedAt": "2026-12-24 17:43:51",
+  "generatedAt": "2026-12-25 17:43:38",
   "sourceFile": "extract.xlsx",
   "cycle": {
     "start": "2026-08-01",
